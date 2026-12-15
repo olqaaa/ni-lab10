@@ -22,6 +22,16 @@ class Manager:
     """
     Manager class responsible for loading data and providing methods
     to manage apartments, tenants, transfers, bills, and apartment events.
+
+    Attributes:
+    -----------
+        parameters (Parameters): Configuration parameters and file paths.
+        apartments (dict): Dictionary of apartments.
+        tenants (dict): Dictionary of tenants.
+        transfers (list): List of recorded transfers.
+        bills (list): List of utility bills.
+        tenants_blacklist (list): List of blacklisted tenants.
+        apartment_events (list): List of apartment events.
     """
 
     def __init__(self, parameters: Parameters):
@@ -79,7 +89,18 @@ class Manager:
     def get_apartment_costs(
         self, apartment_key: str, year: int = None, month: int = None
     ) -> float | None:
-        """Calculate the total costs for a given apartment, optionally filtered by year/month."""
+        """Calculate the total costs for a given apartment, optionally filtered by year/month.
+
+        Args:
+        -----
+            apartment_key (str): Key of the apartment.
+            year (int, optional): Year to filter bills. Defaults to None.
+            month (int, optional): Month to filter bills (1-12). Defaults to None.
+
+        Returns:
+        --------
+            float | None: Total cost in PLN, or None if apartment does not exist.
+        """
         if month is not None and (month < 1 or month > 12):
             raise ValueError("Month must be between 1 and 12")
         if apartment_key not in self.apartments:
@@ -193,7 +214,21 @@ class Manager:
         return total_deposits - total_due
 
     def get_annual_balance(self, year: int) -> float:
-        """Calculate the annual balance for a given year based on transfers and bills."""
+        """Calculate the annual balance for a given year based on transfers and bills.
+
+        Args:
+        -----
+            year (int): The year for which to calculate the balance.
+
+        Returns:
+        --------
+            float: The annual balance.
+
+        Example:
+        --------
+            >>> manager = Manager(Parameters())
+            >>> manager.get_annual_balance(year=2023)
+        """
         total_income = sum(
             transfer.amount_pln
             for transfer in self.transfers
@@ -229,7 +264,16 @@ class Manager:
         return True
 
     def check_tenant_blacklist(self, tenant_name: str) -> bool:
-        """Check if a tenant is in the blacklist."""
+        """Check if a tenant is in the blacklist.
+
+        Args:
+        -----
+            tenant_name (str): Name of the tenant to check.
+
+        Returns:
+        --------
+            bool: True if the tenant is blacklisted, False otherwise.
+        """
         return any(
             entry for entry in self.tenants_blacklist if entry.tenant == tenant_name
         )
